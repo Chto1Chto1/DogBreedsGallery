@@ -8,3 +8,6 @@ data object BreedListKey : NavKey
 
 @Serializable
 data class BreedDetailsKey(val breedId: Int) : NavKey
+
+@Serializable
+data object FavoritesKey : NavKey

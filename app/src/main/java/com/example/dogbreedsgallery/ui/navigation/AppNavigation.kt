@@ -6,6 +6,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.example.dogbreedsgallery.ui.details.BreedDetailsScreen
+import com.example.dogbreedsgallery.ui.favorites.FavoritesScreen
 import com.example.dogbreedsgallery.ui.list.BreedListScreen
 
 @Composable
@@ -19,12 +20,19 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         entryProvider = entryProvider {
             entry<BreedListKey> {
                 BreedListScreen(
-                    onBreedClick = { breedId -> backStack.add(BreedDetailsKey(breedId)) }
+                    onBreedClick = { breedId -> backStack.add(BreedDetailsKey(breedId)) },
+                    onFavoritesClick = { backStack.add(FavoritesKey) }
                 )
             }
             entry<BreedDetailsKey> { key ->
                 BreedDetailsScreen(
                     breedId = key.breedId,
+                    onBack = { backStack.removeLastOrNull() }
+                )
+            }
+            entry<FavoritesKey> {
+                FavoritesScreen(
+                    onBreedClick = { breedId -> backStack.add(BreedDetailsKey(breedId)) },
                     onBack = { backStack.removeLastOrNull() }
                 )
             }
