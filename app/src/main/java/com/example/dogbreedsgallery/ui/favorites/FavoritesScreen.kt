@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,15 +29,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
 import com.example.dogbreedsgallery.data.local.BreedEntity
+import com.example.dogbreedsgallery.ui.components.BreedImage
 import com.example.dogbreedsgallery.ui.components.EmptyView
+import com.example.dogbreedsgallery.ui.components.FavoriteIcon
 import com.example.dogbreedsgallery.ui.components.LoadingView
 import com.example.dogbreedsgallery.ui.state.UiState
 
@@ -72,7 +71,8 @@ fun FavoritesScreen(
                     FavoriteItem(
                         breed = breed,
                         onClick = { onBreedClick(breed.id) },
-                        onRemove = { viewModel.removeFromFavorites(breed.id) }
+                        onRemove = { viewModel.removeFromFavorites(breed.id) },
+                        modifier = Modifier.animateItem()
                     )
                 }
             }
@@ -85,9 +85,14 @@ fun FavoritesScreen(
 }
 
 @Composable
-fun FavoriteItem(breed: BreedEntity, onClick: () -> Unit, onRemove: () -> Unit) {
+fun FavoriteItem(
+    breed: BreedEntity,
+    onClick: () -> Unit,
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
     ) {
@@ -95,10 +100,9 @@ fun FavoriteItem(breed: BreedEntity, onClick: () -> Unit, onRemove: () -> Unit) 
             modifier = Modifier.padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AsyncImage(
-                model = breed.imageUrl,
+            BreedImage(
+                url = breed.imageUrl,
                 contentDescription = breed.name,
-                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(80.dp)
                     .clip(RoundedCornerShape(8.dp))
@@ -118,11 +122,7 @@ fun FavoriteItem(breed: BreedEntity, onClick: () -> Unit, onRemove: () -> Unit) 
                 )
             }
             IconButton(onClick = onRemove) {
-                Icon(
-                    imageVector = Icons.Filled.Favorite,
-                    contentDescription = "Убрать из избранного",
-                    tint = MaterialTheme.colorScheme.primary
-                )
+                FavoriteIcon(isFavorite = true, contentDescription = "Убрать из избранного")
             }
         }
     }

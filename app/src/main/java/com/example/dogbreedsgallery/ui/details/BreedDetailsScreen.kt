@@ -24,27 +24,27 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
 import com.example.dogbreedsgallery.data.local.BreedEntity
+import com.example.dogbreedsgallery.ui.components.BreedImage
 import com.example.dogbreedsgallery.ui.components.ErrorView
+import com.example.dogbreedsgallery.ui.components.FavoriteIcon
 import com.example.dogbreedsgallery.ui.components.LoadingView
 import com.example.dogbreedsgallery.ui.state.UiState
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,11 +82,9 @@ fun BreedDetailsScreen(
                     val breed = (uiState as? UiState.Success)?.data
                     if (breed != null) {
                         IconButton(onClick = viewModel::toggleFavorite) {
-                            Icon(
-                                imageVector = if (breed.isFavorite) Icons.Filled.Favorite
-                                else Icons.Filled.FavoriteBorder,
-                                contentDescription = "Избранное",
-                                tint = MaterialTheme.colorScheme.primary
+                            FavoriteIcon(
+                                isFavorite = breed.isFavorite,
+                                contentDescription = "Избранное"
                             )
                         }
                     }
@@ -134,10 +132,9 @@ fun BreedDetailsContent(
                     .fillMaxWidth()
                     .height(300.dp)
             ) { page ->
-                AsyncImage(
-                    model = images[page],
+                BreedImage(
+                    url = images[page],
                     contentDescription = breed.name,
-                    contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
             }

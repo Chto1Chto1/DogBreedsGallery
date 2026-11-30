@@ -27,13 +27,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
 import com.example.dogbreedsgallery.data.local.BreedEntity
 import com.example.dogbreedsgallery.ui.components.EmptyView
 import com.example.dogbreedsgallery.ui.components.ErrorView
@@ -44,6 +42,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import com.example.dogbreedsgallery.ui.components.BreedImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -131,22 +130,25 @@ fun BreedList(breeds: List<BreedEntity>, onBreedClick: (Int) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(breeds, key = { it.id }) { breed ->
-            BreedCard(breed = breed, onClick = { onBreedClick(breed.id) })
+            BreedCard(
+                breed = breed,
+                onClick = { onBreedClick(breed.id) },
+                modifier = Modifier.animateItem()
+            )
         }
     }
 }
 
 @Composable
-fun BreedCard(breed: BreedEntity, onClick: () -> Unit) {
+fun BreedCard(breed: BreedEntity, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
     ) {
-        AsyncImage(
-            model = breed.imageUrl,
+        BreedImage(
+            url = breed.imageUrl,
             contentDescription = breed.name,
-            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp)
