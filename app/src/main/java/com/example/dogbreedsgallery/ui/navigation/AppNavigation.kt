@@ -23,7 +23,10 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 )
             }
             entry<BreedDetailsKey> { key ->
-                BreedDetailsScreen(breedId = key.breedId)
+                BreedDetailsScreen(
+                    breedId = key.breedId,
+                    onBack = { backStack.removeLastOrNull() }
+                )
             }
         }
     )
