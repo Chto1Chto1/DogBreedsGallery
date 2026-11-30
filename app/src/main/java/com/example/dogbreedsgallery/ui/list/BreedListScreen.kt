@@ -34,7 +34,10 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BreedListScreen(
     modifier: Modifier = Modifier,
@@ -42,6 +45,7 @@ fun BreedListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
 
     Column(modifier = modifier.fillMaxSize()) {
         OutlinedTextField(
@@ -62,7 +66,11 @@ fun BreedListScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         )
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        PullToRefreshBox(
+            isRefreshing = isRefreshing && uiState is UiState.Success,
+            onRefresh = viewModel::refresh,
+            modifier = Modifier.fillMaxSize()
+        ) {
             when (val state = uiState) {
                 is UiState.Loading -> CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center)
