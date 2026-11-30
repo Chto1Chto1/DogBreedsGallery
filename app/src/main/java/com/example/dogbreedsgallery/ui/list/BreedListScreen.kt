@@ -36,6 +36,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.example.dogbreedsgallery.ui.components.EmptyView
+import com.example.dogbreedsgallery.ui.components.ErrorView
+import com.example.dogbreedsgallery.ui.components.LoadingView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,18 +75,15 @@ fun BreedListScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             when (val state = uiState) {
-                is UiState.Loading -> CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
-                )
+                is UiState.Loading -> LoadingView(text = "Загружаем породы...")
                 is UiState.Success -> BreedList(breeds = state.data)
-                is UiState.Error -> Text(
-                    text = state.message,
-                    modifier = Modifier.align(Alignment.Center).padding(16.dp)
+                is UiState.Error -> ErrorView(
+                    message = state.message,
+                    onRetry = viewModel::refresh
                 )
-                is UiState.Empty -> Text(
-                    text = if (searchQuery.isBlank()) "Список пород пуст"
-                    else "Ничего не найдено",
-                    modifier = Modifier.align(Alignment.Center)
+                is UiState.Empty -> EmptyView(
+                    message = if (searchQuery.isBlank()) "Список пород пуст"
+                    else "По запросу «$searchQuery» ничего не найдено"
                 )
             }
         }
