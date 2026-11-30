@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +17,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,6 +65,19 @@ fun BreedDetailsScreen(
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
                 }
             },
+            actions = {
+                val breed = (uiState as? UiState.Success)?.data
+                if (breed != null) {
+                    IconButton(onClick = viewModel::toggleFavorite) {
+                        Icon(
+                            imageVector = if (breed.isFavorite) Icons.Filled.Favorite
+                            else Icons.Filled.FavoriteBorder,
+                            contentDescription = "Избранное",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            },
             windowInsets = WindowInsets(0)
         )
 
@@ -68,7 +85,8 @@ fun BreedDetailsScreen(
             is UiState.Loading -> LoadingView()
             is UiState.Success -> BreedDetailsContent(
                 breed = state.data,
-                galleryImages = galleryImages
+                galleryImages = galleryImages,
+                onFavoriteClick = viewModel::toggleFavorite
             )
             is UiState.Error -> ErrorView(message = state.message, onRetry = onBack)
             is UiState.Empty -> LoadingView()
@@ -77,7 +95,11 @@ fun BreedDetailsScreen(
 }
 
 @Composable
-fun BreedDetailsContent(breed: BreedEntity, galleryImages: List<String>) {
+fun BreedDetailsContent(
+    breed: BreedEntity,
+    galleryImages: List<String>,
+    onFavoriteClick: () -> Unit
+) {
     val images = galleryImages.ifEmpty { listOf(breed.imageUrl) }
     val pagerState = rememberPagerState(pageCount = { images.size })
 
@@ -117,6 +139,19 @@ fun BreedDetailsContent(breed: BreedEntity, galleryImages: List<String>) {
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(
+                onClick = onFavoriteClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = if (breed.isFavorite) Icons.Filled.Favorite
+                    else Icons.Filled.FavoriteBorder,
+                    contentDescription = null
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(if (breed.isFavorite) "Убрать из избранного" else "В избранное")
+            }
             Spacer(modifier = Modifier.height(16.dp))
             InfoItem(title = "Происхождение", value = breed.origin ?: "Неизвестно")
             InfoItem(

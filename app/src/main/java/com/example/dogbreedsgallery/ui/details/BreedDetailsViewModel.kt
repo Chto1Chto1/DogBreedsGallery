@@ -47,6 +47,13 @@ class BreedDetailsViewModel(
         }
     }
 
+    fun toggleFavorite() {
+        val breed = (uiState.value as? UiState.Success)?.data ?: return
+        viewModelScope.launch {
+            repository.setFavorite(breed.id, !breed.isFavorite)
+        }
+    }
+
     companion object {
         fun factory(breedId: Int) = viewModelFactory {
             initializer {
