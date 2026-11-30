@@ -20,6 +20,9 @@ class BreedListViewModel(
     private val repository: BreedRepository
 ) : ViewModel() {
 
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
@@ -27,11 +30,18 @@ class BreedListViewModel(
 
     val uiState: StateFlow<UiState<List<BreedEntity>>> = combine(
         repository.breeds,
+        _searchQuery,
         _isRefreshing,
         _errorMessage
-    ) { breeds, isRefreshing, errorMessage ->
+    ) { breeds, query, isRefreshing, errorMessage ->
+        val filtered = if (query.isBlank()) {
+            breeds
+        } else {
+            breeds.filter { it.name.contains(query.trim(), ignoreCase = true) }
+        }
         when {
-            breeds.isNotEmpty() -> UiState.Success(breeds)
+            filtered.isNotEmpty() -> UiState.Success(filtered)
+            breeds.isNotEmpty() -> UiState.Empty
             isRefreshing -> UiState.Loading
             errorMessage != null -> UiState.Error(errorMessage)
             else -> UiState.Empty
@@ -44,6 +54,10 @@ class BreedListViewModel(
 
     init {
         refresh()
+    }
+
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query
     }
 
     fun refresh() {

@@ -28,6 +28,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.example.dogbreedsgallery.data.local.BreedEntity
 import com.example.dogbreedsgallery.ui.state.UiState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 
 @Composable
 fun BreedListScreen(
@@ -35,21 +41,43 @@ fun BreedListScreen(
     viewModel: BreedListViewModel = viewModel(factory = BreedListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
 
-    Box(modifier = modifier.fillMaxSize()) {
-        when (val state = uiState) {
-            is UiState.Loading -> CircularProgressIndicator(
-                modifier = Modifier.align(Alignment.Center)
-            )
-            is UiState.Success -> BreedList(breeds = state.data)
-            is UiState.Error -> Text(
-                text = state.message,
-                modifier = Modifier.align(Alignment.Center).padding(16.dp)
-            )
-            is UiState.Empty -> Text(
-                text = "Список пород пуст",
-                modifier = Modifier.align(Alignment.Center)
-            )
+    Column(modifier = modifier.fillMaxSize()) {
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = viewModel::onSearchQueryChange,
+            placeholder = { Text("Поиск породы") },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            trailingIcon = {
+                if (searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
+                        Icon(Icons.Default.Clear, contentDescription = "Очистить")
+                    }
+                }
+            },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        )
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            when (val state = uiState) {
+                is UiState.Loading -> CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
+                is UiState.Success -> BreedList(breeds = state.data)
+                is UiState.Error -> Text(
+                    text = state.message,
+                    modifier = Modifier.align(Alignment.Center).padding(16.dp)
+                )
+                is UiState.Empty -> Text(
+                    text = if (searchQuery.isBlank()) "Список пород пуст"
+                    else "Ничего не найдено",
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
         }
     }
 }
