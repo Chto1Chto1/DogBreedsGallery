@@ -16,6 +16,7 @@ import com.example.dogbreedsgallery.ui.theme.DogBreedsGalleryTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppDependencies.init(this)
         enableEdgeToEdge()
         setContent {
             DogBreedsGalleryTheme {
