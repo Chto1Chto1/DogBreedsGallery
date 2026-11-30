@@ -8,9 +8,12 @@ import com.example.dogbreedsgallery.AppDependencies
 import com.example.dogbreedsgallery.data.BreedRepository
 import com.example.dogbreedsgallery.data.local.BreedEntity
 import com.example.dogbreedsgallery.ui.state.UiState
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -27,6 +30,9 @@ class BreedListViewModel(
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
     private val _errorMessage = MutableStateFlow<String?>(null)
+
+    private val _events = MutableSharedFlow<String>()
+    val events: SharedFlow<String> = _events.asSharedFlow()
 
     val uiState: StateFlow<UiState<List<BreedEntity>>> = combine(
         repository.breeds,
@@ -64,9 +70,14 @@ class BreedListViewModel(
         viewModelScope.launch {
             _isRefreshing.value = true
             _errorMessage.value = null
-            repository.refreshBreeds().onFailure {
-                _errorMessage.value =
-                    "Не удалось загрузить породы. Проверьте подключение к интернету."
+            val result = repository.refreshBreeds()
+            if (result.isFailure) {
+                if (repository.hasCachedBreeds()) {
+                    _events.emit("Нет подключения к интернету. Показаны сохранённые данные")
+                } else {
+                    _errorMessage.value =
+                        "Не удалось загрузить породы. Проверьте подключение к интернету."
+                }
             }
             _isRefreshing.value = false
         }

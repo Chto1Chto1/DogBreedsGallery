@@ -41,6 +41,10 @@ import com.example.dogbreedsgallery.data.local.BreedEntity
 import com.example.dogbreedsgallery.ui.components.ErrorView
 import com.example.dogbreedsgallery.ui.components.LoadingView
 import com.example.dogbreedsgallery.ui.state.UiState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,43 +58,58 @@ fun BreedDetailsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val galleryImages by viewModel.galleryImages.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = {
-                Text((uiState as? UiState.Success)?.data?.name ?: "Порода")
-            },
-            navigationIcon = {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
-                }
-            },
-            actions = {
-                val breed = (uiState as? UiState.Success)?.data
-                if (breed != null) {
-                    IconButton(onClick = viewModel::toggleFavorite) {
-                        Icon(
-                            imageVector = if (breed.isFavorite) Icons.Filled.Favorite
-                            else Icons.Filled.FavoriteBorder,
-                            contentDescription = "Избранное",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            },
-            windowInsets = WindowInsets(0)
-        )
-
-        when (val state = uiState) {
-            is UiState.Loading -> LoadingView()
-            is UiState.Success -> BreedDetailsContent(
-                breed = state.data,
-                galleryImages = galleryImages,
-                onFavoriteClick = viewModel::toggleFavorite
-            )
-            is UiState.Error -> ErrorView(message = state.message, onRetry = onBack)
-            is UiState.Empty -> LoadingView()
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { message ->
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(message)
         }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TopAppBar(
+                title = {
+                    Text((uiState as? UiState.Success)?.data?.name ?: "Порода")
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                    }
+                },
+                actions = {
+                    val breed = (uiState as? UiState.Success)?.data
+                    if (breed != null) {
+                        IconButton(onClick = viewModel::toggleFavorite) {
+                            Icon(
+                                imageVector = if (breed.isFavorite) Icons.Filled.Favorite
+                                else Icons.Filled.FavoriteBorder,
+                                contentDescription = "Избранное",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                },
+                windowInsets = WindowInsets(0)
+            )
+
+            when (val state = uiState) {
+                is UiState.Loading -> LoadingView()
+                is UiState.Success -> BreedDetailsContent(
+                    breed = state.data,
+                    galleryImages = galleryImages,
+                    onFavoriteClick = viewModel::toggleFavorite
+                )
+                is UiState.Error -> ErrorView(message = state.message, onRetry = onBack)
+                is UiState.Empty -> LoadingView()
+            }
+        }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
 

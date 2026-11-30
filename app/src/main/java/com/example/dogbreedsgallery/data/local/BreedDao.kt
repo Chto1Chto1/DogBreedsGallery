@@ -25,4 +25,7 @@ interface BreedDao {
 
     @Query("UPDATE breeds SET isFavorite = :isFavorite WHERE id = :id")
     suspend fun setFavorite(id: Int, isFavorite: Boolean)
+
+    @Query("SELECT COUNT(*) FROM breeds")
+    suspend fun getBreedsCount(): Int
 }

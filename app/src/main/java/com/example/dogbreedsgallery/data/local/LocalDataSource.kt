@@ -16,4 +16,6 @@ class LocalDataSource(private val breedDao: BreedDao) {
 
     suspend fun setFavorite(id: Int, isFavorite: Boolean) =
         breedDao.setFavorite(id, isFavorite)
+
+    suspend fun getBreedsCount(): Int = breedDao.getBreedsCount()
 }

@@ -39,6 +39,11 @@ import com.example.dogbreedsgallery.ui.components.EmptyView
 import com.example.dogbreedsgallery.ui.components.ErrorView
 import com.example.dogbreedsgallery.ui.components.LoadingView
 import com.example.dogbreedsgallery.ui.state.UiState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,57 +56,71 @@ fun BreedListScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
-        ) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = viewModel::onSearchQueryChange,
-                placeholder = { Text("Поиск породы") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Очистить")
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { message ->
+            snackbarHostState.showSnackbar(message)
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+            ) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = viewModel::onSearchQueryChange,
+                    placeholder = { Text("Поиск породы") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
+                                Icon(Icons.Default.Clear, contentDescription = "Очистить")
+                            }
                         }
-                    }
-                },
-                singleLine = true,
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(onClick = onFavoritesClick) {
-                Icon(
-                    imageVector = Icons.Filled.Favorite,
-                    contentDescription = "Избранное",
-                    tint = MaterialTheme.colorScheme.primary
+                    },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f)
                 )
+                IconButton(onClick = onFavoritesClick) {
+                    Icon(
+                        imageVector = Icons.Filled.Favorite,
+                        contentDescription = "Избранное",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            PullToRefreshBox(
+                isRefreshing = isRefreshing && uiState is UiState.Success,
+                onRefresh = viewModel::refresh,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                when (val state = uiState) {
+                    is UiState.Loading -> LoadingView(text = "Загружаем породы...")
+                    is UiState.Success -> BreedList(
+                        breeds = state.data,
+                        onBreedClick = onBreedClick
+                    )
+                    is UiState.Error -> ErrorView(
+                        message = state.message,
+                        onRetry = viewModel::refresh
+                    )
+                    is UiState.Empty -> EmptyView(
+                        message = if (searchQuery.isBlank()) "Список пород пуст"
+                        else "По запросу «$searchQuery» ничего не найдено"
+                    )
+                }
             }
         }
 
-        PullToRefreshBox(
-            isRefreshing = isRefreshing && uiState is UiState.Success,
-            onRefresh = viewModel::refresh,
-            modifier = Modifier.fillMaxSize()
-        ) {
-            when (val state = uiState) {
-                is UiState.Loading -> LoadingView(text = "Загружаем породы...")
-                is UiState.Success -> BreedList(
-                    breeds = state.data,
-                    onBreedClick = onBreedClick
-                )
-                is UiState.Error -> ErrorView(
-                    message = state.message,
-                    onRetry = viewModel::refresh
-                )
-                is UiState.Empty -> EmptyView(
-                    message = if (searchQuery.isBlank()) "Список пород пуст"
-                    else "По запросу «$searchQuery» ничего не найдено"
-                )
-            }
-        }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
 

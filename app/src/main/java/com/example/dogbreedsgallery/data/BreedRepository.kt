@@ -50,4 +50,6 @@ class BreedRepository(
     suspend fun setFavorite(id: Int, isFavorite: Boolean) {
         localDataSource.setFavorite(id, isFavorite)
     }
+
+    suspend fun hasCachedBreeds(): Boolean = localDataSource.getBreedsCount() > 0
 }

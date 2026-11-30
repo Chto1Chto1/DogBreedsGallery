@@ -8,9 +8,12 @@ import com.example.dogbreedsgallery.AppDependencies
 import com.example.dogbreedsgallery.data.BreedRepository
 import com.example.dogbreedsgallery.data.local.BreedEntity
 import com.example.dogbreedsgallery.ui.state.UiState
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -35,6 +38,9 @@ class BreedDetailsViewModel(
     private val _galleryImages = MutableStateFlow<List<String>>(emptyList())
     val galleryImages: StateFlow<List<String>> = _galleryImages.asStateFlow()
 
+    private val _events = MutableSharedFlow<String>()
+    val events: SharedFlow<String> = _events.asSharedFlow()
+
     init {
         loadGallery()
     }
@@ -50,7 +56,12 @@ class BreedDetailsViewModel(
     fun toggleFavorite() {
         val breed = (uiState.value as? UiState.Success)?.data ?: return
         viewModelScope.launch {
-            repository.setFavorite(breed.id, !breed.isFavorite)
+            val newValue = !breed.isFavorite
+            repository.setFavorite(breed.id, newValue)
+            _events.emit(
+                if (newValue) "«${breed.name}» добавлена в избранное"
+                else "«${breed.name}» удалена из избранного"
+            )
         }
     }
 
